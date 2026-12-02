@@ -28,10 +28,14 @@ select
         ) then o.gmv_eur
         else 0
     end::numeric(16, 2) as net_gmv_eur_operational
+-- Orders enriched with item attributes and FX rates.
 from {{ ref("int_orders_enriched") }} as o
+-- Buyer segmentation based on prior submitted orders.
 left join {{ ref("int_buyer_order_features") }} as f
     on o.order_id = f.order_id
+-- Current buyer segment based on lifetime order count and current-status GMV.
 left join {{ ref("dim_buyers") }} as b
     on o.buyer_id = b.buyer_id
+-- High risk means a first order with an item price over EUR 1,000.
 left join {{ ref("int_order_risk") }} as r
     on o.order_id = r.order_id
